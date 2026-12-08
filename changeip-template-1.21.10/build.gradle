@@ -12,12 +12,12 @@ repositories {
 }
 
 loom {
-	splitEnvironmentSourceSets()
+	
 
 	mods {
 		"changeip" {
 			sourceSet sourceSets.main
-			sourceSet sourceSets.client
+			
 		}
 	}
 }
