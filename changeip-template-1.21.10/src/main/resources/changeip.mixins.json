@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "com.example.changeip.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["ClientConnectionInitMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

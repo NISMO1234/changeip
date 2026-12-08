@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "changeip",
+  "version": "1.0.0",
+  "name": "Change IP",
+  "description": "Movable Change IP button on the multiplayer screen that switches SOCKS5 proxies.",
+  "environment": "client",
+  "entrypoints": { "client": ["com.example.changeip.ChangeIpClient"] },
+  "mixins": ["changeip.mixins.json"],
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.10", "fabric-api": "*", "java": ">=21" }
+}
