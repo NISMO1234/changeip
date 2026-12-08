@@ -12,12 +12,12 @@ import java.util.List;
 public class ChangeIpConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
-    public boolean enabled = true;        // show the button at all
-    public boolean proxyEnabled = true;   // route connections through the proxy
-    public boolean randomMode = false;    // false = next in list, true = random
+    public boolean enabled = true;
+    public boolean proxyEnabled = true;
+    public boolean randomMode = false;
     public boolean showTooltip = true;
     public String label = "Change IP";
-    public String anchor = "TOP_RIGHT";   // TOP_LEFT, TOP_CENTER, TOP_RIGHT
+    public String anchor = "TOP_RIGHT";
     public int offsetX = 5;
     public int offsetY = 5;
     public int width = 80;

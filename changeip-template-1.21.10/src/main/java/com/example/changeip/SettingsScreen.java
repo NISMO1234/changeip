@@ -1,12 +1,12 @@
 package com.example.changeip;
 
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.CyclingButtonWidget;
-import net.minecraft.client.gui.widget.SliderWidget;
-import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractSliderButton;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,7 +17,7 @@ public class SettingsScreen extends Screen {
     private final ChangeIpConfig c = ChangeIpClient.CONFIG;
 
     public SettingsScreen(Screen parent) {
-        super(Text.literal("Change IP Settings"));
+        super(Component.literal("Change IP Settings"));
         this.parent = parent;
     }
 
@@ -28,79 +28,79 @@ public class SettingsScreen extends Screen {
         int y = 32;
 
         // Left column: toggles
-        addDrawableChild(CyclingButtonWidget.onOffBuilder(c.enabled)
-                .build(left, y, colW, h, Text.literal("Show button"), (b, v) -> c.enabled = v));
-        addDrawableChild(CyclingButtonWidget.onOffBuilder(c.proxyEnabled)
-                .build(left, y + step, colW, h, Text.literal("Use proxy"), (b, v) -> c.proxyEnabled = v));
-        addDrawableChild(CyclingButtonWidget.<Boolean>builder(v -> Text.literal(v ? "Random" : "In order"))
-                .values(false, true).initially(c.randomMode)
-                .build(left, y + step * 2, colW, h, Text.literal("Mode"), (b, v) -> c.randomMode = v));
-        addDrawableChild(CyclingButtonWidget.onOffBuilder(c.showTooltip)
-                .build(left, y + step * 3, colW, h, Text.literal("Tooltip"), (b, v) -> c.showTooltip = v));
+        addRenderableWidget(CycleButton.onOffBuilder(c.enabled)
+                .create(left, y, colW, h, Component.literal("Show button"), (b, v) -> c.enabled = v));
+        addRenderableWidget(CycleButton.onOffBuilder(c.proxyEnabled)
+                .create(left, y + step, colW, h, Component.literal("Use proxy"), (b, v) -> c.proxyEnabled = v));
+        addRenderableWidget(CycleButton.<Boolean>builder(v -> Component.literal(v ? "Random" : "In order"))
+                .withValues(false, true).withInitialValue(c.randomMode)
+                .create(left, y + step * 2, colW, h, Component.literal("Mode"), (b, v) -> c.randomMode = v));
+        addRenderableWidget(CycleButton.onOffBuilder(c.showTooltip)
+                .create(left, y + step * 3, colW, h, Component.literal("Tooltip"), (b, v) -> c.showTooltip = v));
 
         // Right column: position & size
-        addDrawableChild(CyclingButtonWidget.<String>builder(Text::literal)
-                .values("TOP_LEFT", "TOP_CENTER", "TOP_RIGHT").initially(c.anchor)
-                .build(right, y, colW, h, Text.literal("Anchor"), (b, v) -> c.anchor = v));
-        addDrawableChild(new IntSlider(right, y + step, colW, h, "Offset X", -300, 300, c.offsetX, v -> c.offsetX = v));
-        addDrawableChild(new IntSlider(right, y + step * 2, colW, h, "Offset Y", 0, 200, c.offsetY, v -> c.offsetY = v));
-        addDrawableChild(new IntSlider(right, y + step * 3, colW, h, "Width", 40, 200, c.width, v -> c.width = v));
+        addRenderableWidget(CycleButton.<String>builder(Component::literal)
+                .withValues("TOP_LEFT", "TOP_CENTER", "TOP_RIGHT").withInitialValue(c.anchor)
+                .create(right, y, colW, h, Component.literal("Anchor"), (b, v) -> c.anchor = v));
+        addRenderableWidget(new IntSlider(right, y + step, colW, h, "Offset X", -300, 300, c.offsetX, v -> c.offsetX = v));
+        addRenderableWidget(new IntSlider(right, y + step * 2, colW, h, "Offset Y", 0, 200, c.offsetY, v -> c.offsetY = v));
+        addRenderableWidget(new IntSlider(right, y + step * 3, colW, h, "Width", 40, 200, c.width, v -> c.width = v));
 
         // Full width: label and proxy list
         int fullW = colW * 2 + gap;
         int y2 = y + step * 4 + 14;
-        TextFieldWidget label = new TextFieldWidget(textRenderer, left, y2, fullW, h, Text.literal("Label"));
+        EditBox label = new EditBox(font, left, y2, fullW, h, Component.literal("Label"));
         label.setMaxLength(32);
-        label.setText(c.label);
-        label.setChangedListener(s -> c.label = s.isBlank() ? "Change IP" : s);
-        addDrawableChild(label);
+        label.setValue(c.label);
+        label.setResponder(s -> c.label = s.isBlank() ? "Change IP" : s);
+        addRenderableWidget(label);
 
-        TextFieldWidget proxies = new TextFieldWidget(textRenderer, left, y2 + 34, fullW, h, Text.literal("Proxies"));
+        EditBox proxies = new EditBox(font, left, y2 + 34, fullW, h, Component.literal("Proxies"));
         proxies.setMaxLength(4000);
-        proxies.setText(String.join(", ", c.proxies));
-        proxies.setChangedListener(s -> {
+        proxies.setValue(String.join(", ", c.proxies));
+        proxies.setResponder(s -> {
             List<String> list = new ArrayList<>();
             for (String p : s.split(",")) if (ProxyEntry.parse(p) != null) list.add(p.trim());
             c.proxies = list;
             if (c.index >= list.size()) c.index = -1;
         });
-        addDrawableChild(proxies);
+        addRenderableWidget(proxies);
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("Done"), b -> close())
-                .dimensions(width / 2 - 75, y2 + 64, 150, h).build());
+        addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose())
+                .bounds(width / 2 - 75, y2 + 64, 150, h).build());
     }
 
     @Override
-    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        super.render(ctx, mouseX, mouseY, delta);
+    public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+        super.render(g, mouseX, mouseY, delta);
         int left = width / 2 - 155, y2 = 32 + 24 * 4 + 14;
-        ctx.drawCenteredTextWithShadow(textRenderer, title, width / 2, 12, 0xFFFFFFFF);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("Button text"), left, y2 - 11, 0xFFA0A0A0);
-        ctx.drawTextWithShadow(textRenderer,
-                Text.literal("SOCKS5 proxies, comma separated (host:port or host:port:user:pass)"),
+        g.drawCenteredString(font, title, width / 2, 12, 0xFFFFFFFF);
+        g.drawString(font, Component.literal("Button text"), left, y2 - 11, 0xFFA0A0A0);
+        g.drawString(font,
+                Component.literal("SOCKS5 proxies, comma separated (host:port or host:port:user:pass)"),
                 left, y2 + 23, 0xFFA0A0A0);
     }
 
     @Override
-    public void close() {
+    public void onClose() {
         c.save();
-        if (client != null) client.setScreen(parent);
+        if (minecraft != null) minecraft.setScreen(parent);
     }
 
-    private static class IntSlider extends SliderWidget {
+    private static class IntSlider extends AbstractSliderButton {
         private final String name;
         private final int min, max;
         private final IntConsumer setter;
 
         IntSlider(int x, int y, int w, int h, String name, int min, int max, int val, IntConsumer setter) {
-            super(x, y, w, h, Text.empty(), (val - min) / (double) (max - min));
+            super(x, y, w, h, Component.empty(), (val - min) / (double) (max - min));
             this.name = name; this.min = min; this.max = max; this.setter = setter;
             updateMessage();
         }
 
         private int current() { return (int) Math.round(min + value * (max - min)); }
 
-        @Override protected void updateMessage() { setMessage(Text.literal(name + ": " + current())); }
+        @Override protected void updateMessage() { setMessage(Component.literal(name + ": " + current())); }
 
         @Override protected void applyValue() { setter.accept(current()); }
     }

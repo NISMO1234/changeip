@@ -7,5 +7,5 @@
   "environment": "client",
   "entrypoints": { "client": ["com.example.changeip.ChangeIpClient"] },
   "mixins": ["changeip.mixins.json"],
-  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.10", "fabric-api": "*", "java": ">=21" }
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.10", "java": ">=21" }
 }
